@@ -1,0 +1,40 @@
+name: MASR Security CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: masr-security-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, gd, zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Create a throwaway app key
+        run: cp .env.example .env && php artisan key:generate
+      - run: npm ci
+      - name: Build front-end assets (the PHP tests render pages that use them)
+        run: npm run build
+      - name: Test PHP (in-memory SQLite)
+        run: vendor/bin/phpunit
+      - name: Test JavaScript
+        run: node --test tests/Unit/*.test.js tests/Frontend/*.mjs
