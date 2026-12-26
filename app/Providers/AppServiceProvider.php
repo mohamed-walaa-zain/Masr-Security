@@ -65,6 +65,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('quote-submissions', fn (Request $request): Limit => Limit::perMinute(5)->by($request->ip()));
+        // An order takes stock before it is paid, so a script must not be able to empty the shop.
+        RateLimiter::for('checkout', fn (Request $request): Limit => Limit::perMinute(10)->by('checkout:'.$request->ip()));
 
         foreach ([Category::class, Product::class, ProductImage::class, ProductBrand::class, Package::class, PackageItem::class, Order::class, OrderItem::class] as $model) {
             foreach (['saved', 'deleted'] as $event) {

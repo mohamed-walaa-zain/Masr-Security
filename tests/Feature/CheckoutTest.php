@@ -467,4 +467,20 @@ class CheckoutTest extends TestCase
 
         return $order;
     }
+
+    public function test_one_visitor_cannot_place_orders_without_a_limit(): void
+    {
+        foreach (range(1, 10) as $attempt) {
+            $this->post(route('checkout.store'), [])->assertSessionHasErrors();
+        }
+
+        $this->post(route('checkout.store'), [])->assertTooManyRequests();
+    }
+
+    public function test_pages_cannot_be_framed_by_other_sites(): void
+    {
+        $this->get(route('home'))
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
 }

@@ -66,7 +66,9 @@ Route::middleware('storefront')->group(function () {
     Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
 
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->middleware('throttle:checkout')
+        ->name('checkout.store');
 
     Route::get('/checkout/return/{payment}', [CheckoutController::class, 'return'])->name('checkout.return');
     Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
