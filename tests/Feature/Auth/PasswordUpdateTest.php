@@ -91,4 +91,15 @@ class PasswordUpdateTest extends TestCase
 
         $this->assertTrue(Hash::check('Stronger-password-2026', $admin->refresh()->password));
     }
+
+    public function test_a_new_password_signs_other_devices_out(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->get(route('account.dashboard'))->assertOk();
+        $user->forceFill(['password' => 'Another-long-1-password'])->save();
+        $this->app['auth']->forgetGuards();
+
+        $this->get(route('account.dashboard'))->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
 }

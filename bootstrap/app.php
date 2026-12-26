@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // A new password signs every other device out.
+        $middleware->authenticateSessions();
         $middleware->prepend(MeasurePerformance::class);
         $middleware->append(SecurityHeaders::class);
 
