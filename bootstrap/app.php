@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\MeasurePerformance;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ShareStorefrontData;
 use Illuminate\Foundation\Application;
@@ -16,7 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // A new password signs every other device out.
+        $middleware->authenticateSessions();
         $middleware->prepend(MeasurePerformance::class);
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->trustProxies(at: 'REMOTE_ADDR');
 
